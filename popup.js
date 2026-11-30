@@ -51,11 +51,17 @@ async function initialise() {
   }
   const key = KiroDiagnostics.key;
   function renderDiagnostics(rows) {
-    const count = source => {
+    const summary = source => {
       const finished = rows.filter(row => row.source === source && ["ok", "rate", "quota", "other"].includes(row.outcome));
-      return finished.filter(row => row.outcome === "rate").length + " / " + finished.length;
+      const rate = finished.filter(row => row.outcome === "rate").length;
+      const gaps = finished.map(row => row.gapMs).filter(gap => Number.isFinite(gap) && gap >= 0);
+      const averageGap = gaps.length ? Math.round(gaps.reduce((total, gap) => total + gap, 0) / gaps.length / 1000) : null;
+      return { total: finished.length, rate, averageGap };
     };
-    byId("diagnostic-summary").textContent = "已确认结果中的限流次数｜手动 " + count("manual") + "，自动 " + count("auto");
+    const format = value => value.averageGap === null
+      ? `${value.rate} / ${value.total}`
+      : `${value.rate} / ${value.total}，平均间隔 ${value.averageGap} 秒`;
+    byId("diagnostic-summary").textContent = "已确认结果中的限流次数｜手动 " + format(summary("manual")) + "，自动 " + format(summary("auto"));
     byId("export-diagnostics").disabled = !rows.length;
   }
   const readDiagnostics = async () => (await chrome.storage.local.get({ [key]: [] }))[key];
