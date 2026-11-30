@@ -16,6 +16,9 @@
     <button type="button" id="save-message">保存消息</button>
   </div>
   <p class="hint" id="message-help">留空时发送「继续」。</p>
+  <label class="field" for="maxRetries">单次任务最多自动续跑次数</label>
+  <input id="maxRetries" type="number" min="1" max="30" step="1" inputmode="numeric">
+  <p class="hint">达到上限后停止并保留当前会话，避免异常情况下无限重试。</p>
   <label class="field" for="mode">模型模式</label>
   <select id="mode">
     <option value="mixed">自动混用</option>

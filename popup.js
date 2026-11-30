@@ -2,7 +2,7 @@
 
 const { models, efforts, defaults } = KiroContinue;
 const byId = id => document.getElementById(id);
-const fields = ["enabled", "mode", "mix", "model"];
+const fields = ["enabled", "mode", "mix", "model", "maxRetries"];
 const groups = new Map();
 const status = byId("status");
 
@@ -89,7 +89,9 @@ async function save(event) {
   if (event.target.id === "retryMessage") return;
   showMode();
   const settings = Object.fromEntries(fields.map(field => [
-    field, field === "enabled" ? byId(field).checked : byId(field).value,
+    field, field === "enabled" ? byId(field).checked : field === "maxRetries"
+      ? Math.min(30, Math.max(1, Number(byId(field).value) || defaults.maxRetries))
+      : byId(field).value,
   ]));
   settings.efforts = Object.fromEntries([...groups].map(([model, group]) => [
     model, [...group.querySelectorAll(":checked")].map(input => Number(input.value)),

@@ -253,6 +253,10 @@ function inspect() {
     return;
   }
   if (!["watching", "cooldown"].includes(attempt.phase)) return;
+  if (attempt.sentCount >= Math.max(1, Number(settings.maxRetries) || 8)) {
+    attempt.finishDiagnostic?.("max-retries");
+    return stop(attempt, "已达到自动续跑上限，请检查任务后手动继续。");
+  }
   if (attempt.phase !== "cooldown" || attempt.rateKey !== turn.rateKey) {
     attempt.finishDiagnostic?.("rate", turn.progressed ? "activity" : "no-visible-activity");
   }

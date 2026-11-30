@@ -3,7 +3,7 @@
 globalThis.KiroContinue = (() => {
   const models = ["Claude Opus 5.5", "Claude Sonnet 5.5"];
   const efforts = ["Low", "Medium", "High", "xHigh", "Max"];
-  const defaults = { enabled: true, mode: "mixed", mix: "alternate", model: "current", efforts: {}, retryMessage: "继续" };
+  const defaults = { enabled: true, mode: "mixed", mix: "alternate", model: "current", efforts: {}, retryMessage: "继续", maxRetries: 8 };
   const cooldown = 60_000;
 
   function choose(items, random) {
