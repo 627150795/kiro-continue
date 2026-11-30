@@ -1,0 +1,83 @@
+.kiro-continue-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  margin-block-start: 8px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #9070d0 12%, transparent);
+  color: inherit;
+  font: 14px/1.35 system-ui, sans-serif;
+}
+
+.kiro-continue-detail {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  opacity: .82;
+}
+
+.kiro-continue-control .kiro-continue-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kiro-continue-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.kiro-continue-caption {
+  font-weight: 600;
+}
+
+.kiro-continue-icon {
+  display: grid;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: #6845b7;
+  color: #fff;
+}
+
+.kiro-continue-toggle:hover .kiro-continue-icon {
+  filter: brightness(1.15);
+}
+
+.kiro-continue-icon::before {
+  content: "";
+  margin-inline-start: 3px;
+  border-block: 7px solid transparent;
+  border-inline-start: 11px solid currentColor;
+}
+
+.kiro-continue-control[data-state="playing"] .kiro-continue-icon {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.kiro-continue-control[data-state="playing"] .kiro-continue-icon::before {
+  box-sizing: border-box;
+  width: 12px;
+  height: 14px;
+  margin: 0;
+  border: 0;
+  border-inline: 4px solid currentColor;
+}

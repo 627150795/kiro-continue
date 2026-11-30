@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light dark;
+  font: 13px/1.45 system-ui, "Microsoft YaHei", sans-serif;
+}
+
+body {
+  width: 350px;
+  margin: 0;
+}
+
+main {
+  padding: 15px 16px 12px;
+}
+
+header, .toggle, .effort-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+header {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.field {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+select, fieldset, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, CanvasText 27%, transparent);
+  border-radius: 6px;
+}
+
+textarea {
+  display: block;
+  min-height: 48px;
+  padding: 6px 8px;
+  resize: vertical;
+  font: inherit;
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.message-actions button {
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb, CanvasText 27%, transparent);
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+  font: inherit;
+  cursor: pointer;
+}
+
+#save-message {
+  margin-inline-start: auto;
+  background: #6845b7;
+  color: white;
+}
+
+select {
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+fieldset {
+  margin: 12px 0 0;
+  padding: 5px 7px 9px;
+}
+
+legend {
+  padding: 0 4px;
+}
+
+.effort-options {
+  gap: 6px;
+}
+
+.effort-options label {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+input[type="checkbox"] {
+  accent-color: #7950d4;
+}
+
+.hint, #status {
+  margin: 8px 0 0;
+  color: color-mix(in srgb, CanvasText 74%, Canvas);
+  font-size: 12px;
+}
+
+#status {
+  min-height: 18px;
+}
+
+.diagnostics {
+  margin-top: 12px;
+}
+
+.diagnostics summary {
+  cursor: pointer;
+  font-weight: 600;
+}

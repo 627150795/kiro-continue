@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Kiro 续跑",
+  "version": "1.4.1",
+  "description": "Kiro Web 只在当前回合临时限流时退避续跑。",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Kiro 续跑",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["https://app.kiro.dev/*"],
+    "css": ["session-control.css"],
+    "js": ["policy.js", "diagnostics.js", "content.js"],
+    "run_at": "document_idle"
+  }]
+}

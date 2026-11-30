@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Kiro 续跑</title>
+<link rel="stylesheet" href="popup.css">
+<main>
+  <header>
+    <h1>Kiro 续跑</h1>
+    <label class="toggle"><input id="enabled" type="checkbox"> 自动续跑</label>
+  </header>
+  <label class="field" for="retryMessage">续跑消息</label>
+  <textarea id="retryMessage" rows="2" aria-describedby="message-help"></textarea>
+  <div class="message-actions">
+    <button type="button" data-message="继续">中文 · 继续</button>
+    <button type="button" data-message="Lanjutkan">印尼语 · Lanjutkan</button>
+    <button type="button" id="save-message">保存消息</button>
+  </div>
+  <p class="hint" id="message-help">留空时发送「继续」。</p>
+  <label class="field" for="mode">模型模式</label>
+  <select id="mode">
+    <option value="mixed">自动混用</option>
+    <option value="single">单独使用</option>
+  </select>
+  <div id="mixed-settings">
+    <label class="field" for="mix">选择模型</label>
+    <select id="mix">
+      <option value="alternate">轮换 Opus 5.5 和 Sonnet 5.5</option>
+      <option value="random">每次从两款模型随机选</option>
+    </select>
+  </div>
+  <div id="single-settings" hidden>
+    <label class="field" for="model">选择模型</label>
+    <select id="model">
+      <option value="current">会话当前模型</option>
+      <option value="Claude Opus 5.5">Claude Opus 5.5</option>
+      <option value="Claude Sonnet 5.5">Claude Sonnet 5.5</option>
+    </select>
+  </div>
+  <div id="efforts"></div>
+  <p class="hint">同一模型勾选多档时随机选一档。留空沿用 Kiro 的档位。</p>
+  <p class="hint">只在当前回合明确限流时续跑。多个 Kiro 标签页共用冷却，自动续跑会等已观察到的回合结束。</p>
+  <p class="hint">打开会话时，插件也会自动接续当前的限流。点暂停后，点播放可恢复。</p>
+  <details class="diagnostics">
+    <summary>本地限流诊断</summary>
+    <p class="hint">保留最近 200 个结果，只记录发送条件和错误类型。</p>
+    <p id="diagnostic-summary"></p>
+    <button type="button" id="export-diagnostics">导出记录</button>
+  </details>
+  <p id="status" role="status"></p>
+</main>
+<script src="policy.js"></script>
+<script src="diagnostics.js"></script>
+<script src="popup.js"></script>
+</html>
