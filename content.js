@@ -1,6 +1,6 @@
 "use strict";
 
-const { defaults, efforts, chooseModel, chooseEffort, failure, retryDelay } = KiroContinue;
+const { defaults, efforts, chooseModel, chooseEffort, failure, retryDelay, retryLimitReached } = KiroContinue;
 const diagnostics = KiroDiagnostics;
 const COMPOSER = "textarea[data-chat-composer]";
 const SEND = 'button[aria-label="Send message"]';
@@ -253,7 +253,7 @@ function inspect() {
     return;
   }
   if (!["watching", "cooldown"].includes(attempt.phase)) return;
-  if (attempt.sentCount >= Math.max(1, Number(settings.maxRetries) || 8)) {
+  if (retryLimitReached(attempt.sentCount, settings.maxRetries)) {
     attempt.finishDiagnostic?.("max-retries");
     return stop(attempt, "已达到自动续跑上限，请检查任务后手动继续。");
   }

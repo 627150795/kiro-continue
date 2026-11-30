@@ -41,5 +41,9 @@ globalThis.KiroContinue = (() => {
     return Math.max(minimum, Math.min(300_000, cooldown * 2 ** sentCount));
   }
 
-  return { models, efforts, defaults, chooseModel, chooseEffort, failure, retryDelay };
+  function retryLimitReached(sentCount, maxRetries) {
+    return sentCount >= Math.max(1, Number(maxRetries) || defaults.maxRetries);
+  }
+
+  return { models, efforts, defaults, chooseModel, chooseEffort, failure, retryDelay, retryLimitReached };
 })();
