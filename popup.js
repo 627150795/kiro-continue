@@ -51,8 +51,8 @@ async function initialise() {
   }
   const key = KiroDiagnostics.key;
   function renderDiagnostics(rows) {
-    const summary = source => {
-      const finished = rows.filter(row => row.source === source && ["ok", "rate", "quota", "other"].includes(row.outcome));
+    const summaryFor = input => {
+      const finished = input.filter(row => ["ok", "rate", "quota", "other"].includes(row.outcome));
       const rate = finished.filter(row => row.outcome === "rate").length;
       const gaps = finished.map(row => row.gapMs).filter(gap => Number.isFinite(gap) && gap >= 0);
       const averageGap = gaps.length ? Math.round(gaps.reduce((total, gap) => total + gap, 0) / gaps.length / 1000) : null;
@@ -61,7 +61,12 @@ async function initialise() {
     const format = value => value.averageGap === null
       ? `${value.rate} / ${value.total}`
       : `${value.rate} / ${value.total}，平均间隔 ${value.averageGap} 秒`;
-    byId("diagnostic-summary").textContent = "已确认结果中的限流次数｜手动 " + format(summary("manual")) + "，自动 " + format(summary("auto"));
+    byId("diagnostic-summary").textContent = "已确认结果中的限流次数｜手动 " + format(summaryFor(rows.filter(row => row.source === "manual"))) + "，自动 " + format(summaryFor(rows.filter(row => row.source === "auto")));
+    const modelsSummary = models.map(model => {
+      const value = summaryFor(rows.filter(row => row.model === model));
+      return model + " " + format(value);
+    });
+    byId("diagnostic-models").textContent = "按模型｜" + modelsSummary.join("；");
     byId("export-diagnostics").disabled = !rows.length;
   }
   const readDiagnostics = async () => (await chrome.storage.local.get({ [key]: [] }))[key];
