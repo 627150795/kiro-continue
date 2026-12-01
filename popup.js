@@ -1,15 +1,15 @@
 "use strict";
 
-const { models, efforts, defaults } = KiroContinue;
+const { models, efforts, defaults, rateTrend } = KiroContinue;
 const byId = id => document.getElementById(id);
-const fields = ["enabled", "mode", "mix", "model", "maxRetries"];
+const fields = ["enabled", "mode", "mix", "model", "maxRetries", "adaptiveCooldown"];
 const groups = new Map();
 const status = byId("status");
 
 async function initialise() {
   const settings = await chrome.storage.local.get(defaults);
   for (const field of fields) {
-    if (field === "enabled") byId(field).checked = settings.enabled;
+    if (byId(field).type === "checkbox") byId(field).checked = settings[field];
     else byId(field).value = settings[field];
   }
 
@@ -51,6 +51,11 @@ async function initialise() {
   }
   const key = KiroDiagnostics.key;
   function renderDiagnostics(rows) {
+    const trend = rateTrend(rows);
+    byId("diagnostic-trend").textContent = trend.samples < 3
+      ? "最近 30 分钟已确认 " + trend.samples + " 个结果，至少需要 3 个。"
+      : "最近 30 分钟已确认 " + trend.samples + " 个结果，连续限流 " + trend.consecutiveRates +
+        " 次，限流指数 " + Math.round(trend.score * 100) + " / 100。";
     const summaryFor = input => {
       const finished = input.filter(row => ["ok", "rate", "quota", "other"].includes(row.outcome));
       const rate = finished.filter(row => row.outcome === "rate").length;
@@ -100,7 +105,7 @@ async function save(event) {
   if (event.target.id === "retryMessage") return;
   showMode();
   const settings = Object.fromEntries(fields.map(field => [
-    field, field === "enabled" ? byId(field).checked : field === "maxRetries"
+    field, byId(field).type === "checkbox" ? byId(field).checked : field === "maxRetries"
       ? Math.min(30, Math.max(1, Number(byId(field).value) || defaults.maxRetries))
       : byId(field).value,
   ]));

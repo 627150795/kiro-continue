@@ -45,6 +45,9 @@
   <p class="hint">打开会话时，插件也会自动接续当前的限流。点暂停后，点播放可恢复。</p>
   <details class="diagnostics">
     <summary>本地限流诊断</summary>
+    <label class="toggle"><input id="adaptiveCooldown" type="checkbox"> 自适应冷却</label>
+    <p class="hint">按最近 30 分钟的结果调整等待。连续 3 次限流时，下一次续跑至少等待 5 分钟。</p>
+    <p id="diagnostic-trend"></p>
     <p class="hint">保留最近 200 个结果，只记录发送条件和错误类型。</p>
     <p id="diagnostic-summary"></p>
     <p id="diagnostic-models"></p>

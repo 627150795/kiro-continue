@@ -1,6 +1,6 @@
 "use strict";
 
-const { defaults, efforts, chooseModel, chooseEffort, failure, retryDelay, retryLimitReached } = KiroContinue;
+const { defaults, efforts, chooseModel, chooseEffort, failure, retryDelay, retryLimitReached, rateTrend, adaptiveRetryDelay } = KiroContinue;
 const diagnostics = KiroDiagnostics;
 const COMPOSER = "textarea[data-chat-composer]";
 const SEND = 'button[aria-label="Send message"]';
@@ -18,6 +18,7 @@ const currentModel = () => modelButton()?.getAttribute("aria-label").slice("Mode
 const setDraft = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
 
 let settings = { ...defaults, enabled: false };
+let recentResults = [];
 let watched;
 let scanTimer;
 let notice;
@@ -253,37 +254,43 @@ function inspect() {
     return;
   }
   if (!["watching", "cooldown"].includes(attempt.phase)) return;
-  if (retryLimitReached(attempt.sentCount, settings.maxRetries)) {
-    attempt.finishDiagnostic?.("max-retries");
-    return stop(attempt, "已达到自动续跑上限，请检查任务后手动继续。");
-  }
-  if (attempt.phase !== "cooldown" || attempt.rateKey !== turn.rateKey) {
+  const freshError = attempt.phase !== "cooldown" || attempt.rateKey !== turn.rateKey;
+  if (freshError) {
     attempt.finishDiagnostic?.("rate", turn.progressed ? "activity" : "no-visible-activity");
   }
   attempt.rateKey = turn.rateKey;
-  const delay = retryDelay(rate.delay, attempt.sentCount);
-  // Follow a longer wait if Kiro updates the current error during the cooldown.
-  if (attempt.phase === "cooldown" && delay <= attempt.delay) return;
+  if (retryLimitReached(attempt.sentCount, settings.maxRetries)) {
+    localStorage.setItem(PAUSE_PREFIX + path, turn.rateKey);
+    return stop(attempt, "已达到自动续跑上限，请检查任务后手动继续。");
+  }
+  const baseDelay = retryDelay(rate.delay, attempt.sentCount);
+  // Extend a pending retry only if Kiro raises its minimum wait.
+  if (!freshError && baseDelay <= attempt.delay) return;
+  const delay = settings.adaptiveCooldown
+    ? adaptiveRetryDelay(baseDelay, rateTrend(recentResults), rateTrend(recentResults, currentModel()))
+    : baseDelay;
   attempt.phase = "cooldown";
   attempt.delay = delay;
   clearTimeout(attempt.retryTimer);
   if (delay > 2_147_483_647) return stop(attempt, "Kiro 要求稍后重试，请手动处理。");
   void diagnostics.deferShared(attempt.path, turn.rateKey, delay).catch(() => {});
   show("检测到临时限流，等待 " + Math.ceil(delay / 1000) + " 秒后发送续跑消息。");
-  attempt.retryTimer = setTimeout(() => queueRetry(attempt), delay);
+  const retryAt = attempt.retryAt = Date.now() + delay;
+  attempt.retryTimer = setTimeout(() => queueRetry(attempt, retryAt), delay);
 }
 
-function queueRetry(attempt) {
+function queueRetry(attempt, retryAt) {
   void navigator.locks.request(diagnostics.retryLock, async () => {
-    if (watched !== attempt || attempt.phase !== "cooldown") return;
+    const stillQueued = () => watched === attempt && attempt.phase === "cooldown" && attempt.retryAt === retryAt;
+    if (!stillQueued()) return;
     const active = await diagnostics.turnRunning();
-    if (watched !== attempt || attempt.phase !== "cooldown") return;
+    if (!stillQueued()) return;
     const shared = diagnostics.sharedWait();
     if (shared || active) {
       const waiting = Math.max(shared, active ? 5000 : 0);
       // Spread out lock checks when several tabs are waiting on the same cooldown.
       const stagger = shared ? Math.floor(Math.random() * 3001) : 0;
-      attempt.retryTimer = setTimeout(() => queueRetry(attempt), waiting + stagger);
+      attempt.retryTimer = setTimeout(() => queueRetry(attempt, retryAt), waiting + stagger);
       return;
     }
     await resume(attempt);
@@ -307,7 +314,8 @@ function safeToResume(attempt, expectedDraft = "") {
   const turn = timeline();
   const input = editor();
   return settings.enabled && attempt === watched && sameTurn(attempt, turn) &&
-    turn.rateKey && localStorage.getItem(PAUSE_PREFIX + attempt.path) !== turn.rateKey &&
+    turn.rateKey && turn.rateKey === attempt.rateKey && turn.lastError.delay <= attempt.delay &&
+    localStorage.getItem(PAUSE_PREFIX + attempt.path) !== turn.rateKey &&
     !turn.errors.some(error => error.kind === "quota") &&
     isVisible(input) && !input.disabled && !input.readOnly && input.value.trim() === expectedDraft;
 }
@@ -449,10 +457,16 @@ window.addEventListener("storage", event => {
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
+  if (changes[diagnostics.key]) recentResults = changes[diagnostics.key].newValue ?? [];
   for (const key of Object.keys(defaults)) {
     if (changes[key]) settings[key] = changes[key].newValue ?? defaults[key];
   }
   if (watched && !settings.enabled) stop(watched, "自动续跑已关闭。");
   scheduleScan();
 });
-chrome.storage.local.get(defaults).then(saved => { settings = saved; scheduleScan(); }).catch(() => {});
+chrome.storage.local.get({ ...defaults, [diagnostics.key]: [] }).then(saved => {
+  const { [diagnostics.key]: results, ...savedSettings } = saved;
+  recentResults = results;
+  settings = savedSettings;
+  scheduleScan();
+}).catch(() => {});
